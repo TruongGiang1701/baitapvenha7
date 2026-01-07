@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Next Page</title>
+    <link rel="stylesheet" href="mysite.css" />
+  </head>
+  <body>
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      "
+    >
+      <div class="main-content" style="width: 800px">
+        <h2>Student management</h2>
+
+        <form class="student-form" action="#" onsubmit="return false;">
+          <div class="row">
+            <label class="label">Student Name:</label>
+            <input
+              type="text"
+              name="sname"
+              placeholder="Input student name"
+              required
+            />
+          </div>
+          <div class="row">
+            <label class="label">Student DOB:</label>
+            <input type="date" name="sdob" />
+          </div>
+          <div class="row">
+            <label class="label">Student Gender:</label>
+            <label style="margin-right: 10px"
+              ><input type="radio" name="gender" value="Male" checked />
+              Male</label
+            >
+            <label
+              ><input type="radio" name="gender" value="Female" /> Female</label
+            >
+          </div>
+          <div class="row">
+            <label class="label">Student Language:</label>
+            <label style="margin-right: 8px"
+              ><input type="checkbox" name="lang" value="English" checked />
+              English</label
+            >
+            <label style="margin-right: 8px"
+              ><input type="checkbox" name="lang" value="Vietnamese" checked />
+              Vietnamese</label
+            >
+            <label style="margin-right: 8px"
+              ><input type="checkbox" name="lang" value="Japanese" />
+              Japanese</label
+            >
+            <label style="margin-right: 8px"
+              ><input type="checkbox" name="lang" value="Chinese" />
+              Chinese</label
+            >
+            <label style="margin-right: 8px"
+              ><input type="checkbox" name="lang" value="French" />
+              French</label
+            >
+          </div>
+          <div class="row">
+            <label class="label">Student Class:</label>
+            <select name="sclass">
+              <option>C1608G</option>
+              <option>C1610L</option>
+              <option>C1708I</option>
+            </select>
+            <a href="#" style="margin-left: 8px">Add Class</a>
+          </div>
+          <div class="row actions">
+            <button type="submit">Add</button>
+          </div>
+        </form>
+
+        <h2 style="margin-top: 24px">Student List</h2>
+        <table
+          class="student-table"
+          style="border: single; border-collapse: collapse; padding: 5px"
+        >
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Class</th>
+              <th>DOB</th>
+              <th>Gender</th>
+              <th>Language</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nguyen Van A</td>
+              <td>C1610L</td>
+              <td>20/10/1990</td>
+              <td>Male</td>
+              <td>Vietnamese, Chinese</td>
+              <td class="center"><a href="#">Delete</a></td>
+            </tr>
+            <tr>
+              <td>Tran Thi B</td>
+              <td>C1608I</td>
+              <td>03/02/1991</td>
+              <td>Female</td>
+              <td>Vietnamese, English, Japanese</td>
+              <td class="center"><a href="#">Delete</a></td>
+            </tr>
+            <tr>
+              <td>Pham Thanh C</td>
+              <td>C1708I</td>
+              <td>03/02/1991</td>
+              <td>Female</td>
+              <td>Vietnamese, English, Japanese</td>
+              <td class="center"><a href="#">Delete</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top: 6px; text-align: right">Total: 3 students</div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var form = document.querySelector(".student-form");
+        var selectClass = form.querySelector('select[name="sclass"]');
+        var addClassLink = form.querySelector("a");
+        var tbody = document.querySelector(".student-table tbody");
+        var totalEl =
+          document.querySelector('div[style*="Total:"]') ||
+          document.querySelectorAll("div")[
+            document.querySelectorAll("div").length - 1
+          ];
+
+        function updateTotal() {
+          var rows = tbody.querySelectorAll("tr").length;
+          if (totalEl) totalEl.textContent = "Total: " + rows + " students";
+        }
+
+        addClassLink.addEventListener("click", function (e) {
+          e.preventDefault();
+          var name = window.prompt("Input new class name:", "");
+          if (name !== null) {
+            name = name.trim();
+            if (name.length) {
+              var opt = document.createElement("option");
+              opt.textContent = name;
+              selectClass.appendChild(opt);
+              alert("New class added successfully!");
+            }
+          }
+        });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var sname = form.querySelector("[name=sname]");
+          if (!sname.value.trim()) {
+            sname.reportValidity();
+            return;
+          }
+          var sdob = form.querySelector("[name=sdob]").value;
+          var sclass = form.querySelector("[name=sclass]").value;
+          var gender = form.querySelector("[name=gender]:checked").value;
+          var langs = Array.from(
+            form.querySelectorAll('input[name="lang"]:checked')
+          )
+            .map(function (c) {
+              return c.value;
+            })
+            .join(", ");
+
+          // format date yyyy-mm-dd to dd/mm/yyyy
+          var dobText = "";
+          if (sdob) {
+            var parts = sdob.split("-");
+            if (parts.length === 3)
+              dobText = parts[2] + "/" + parts[1] + "/" + parts[0];
+            else dobText = sdob;
+          }
+
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" +
+            escapeHtml(sname.value.trim()) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(sclass) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(dobText) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(gender) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(langs) +
+            "</td>" +
+            '<td class="center"><a href="#" class="delete">Delete</a></td>';
+          tbody.appendChild(tr);
+
+          // clear form
+          form.reset();
+          // ensure defaults (gender Male, languages English+Vietnamese checked)
+          var male = form.querySelector('[name=gender][value="Male"]');
+          if (male) male.checked = true;
+          var allLang = form.querySelectorAll('input[name="lang"]');
+          allLang.forEach(function (ch) {
+            ch.checked = ch.value === "English" || ch.value === "Vietnamese";
+          });
+
+          updateTotal();
+        });
+
+        // delegate delete clicks
+        tbody.addEventListener("click", function (e) {
+          if (e.target && e.target.matches("a.delete")) {
+            e.preventDefault();
+            if (confirm("Are you sure to delete?")) {
+              var tr = e.target.closest("tr");
+              if (tr) tr.parentNode.removeChild(tr);
+              alert("Data deleted successfully!");
+              updateTotal();
+            }
+          }
+        });
+
+        function escapeHtml(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+      })();
+    </script>
+  </body>
+</html>
